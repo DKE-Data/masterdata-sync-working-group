@@ -23,7 +23,7 @@ specification it is about. No Docker and nothing to start: the test router runs
 in process.
 
 1. Onboarding and first initial load
-2. Repeat load after opt-out and opt-in, matched through the surviving mapping
+2. Repeat load after opt-out and opt-in, resolved through the surviving mapping
 3. A concurrent edit rejected, rebased, and accepted
 4. Two farms matched crosswise, corrected as one set
 5. An archived object in the canonical set, recognised and not

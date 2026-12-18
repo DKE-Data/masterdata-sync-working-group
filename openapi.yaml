@@ -1321,8 +1321,9 @@ paths:
         Deselecting a type stops its delivery and leaves this state as it is;
         deselecting the last one discards it, and the endpoint is then `404`.
         Neither the canonical objects nor the endpoint's identifier mapping
-        are discarded by a deselection, so a repeat load arrives matched, and
-        `previous_load_completed_at` below marks it as a repeat.
+        are discarded by a deselection, so a repeat load arrives carrying the
+        endpoint's own `local_id`s, and `previous_load_completed_at` below marks
+        it as a repeat.
       operationId: getInitialLoadStatus
       responses:
         '200':
@@ -1848,7 +1849,7 @@ components:
 
 
         Both ends belong to the calling endpoint's own store: the object it
-        matched, and what it calls that object. A mapping only ever travels from
+        matched, and what it calls that object. A binding only ever travels from
         an endpoint to agrirouter. An endpoint onboarded again under an
         `external_id` its application kept a correspondence table for
         re-declares that table here, agrirouter having discarded the mapping
@@ -3033,8 +3034,8 @@ components:
             entity type selected on it. Each of those is the user's act: an
             application cannot ask for the set again. The identifier mapping
             survived all of them, so the objects
-            arrive carrying the endpoint's own `referenceId` and match rather than
-            reconcile. An endpoint MUST NOT take the arrival of a canonical set as
+            arrive carrying the endpoint's own `referenceId`, with nothing to
+            match or reconcile. An endpoint MUST NOT take the arrival of a canonical set as
             evidence of a first connection: without this check it creates local
             duplicates of data it already holds.
         rejected_id_mappings:

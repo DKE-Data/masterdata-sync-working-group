@@ -551,7 +551,7 @@ type Id struct {
 
 // IdMappingBinding One binding of a local identifier to a canonical object, as carried in bulk on the initial-load confirmation.
 //
-// Both ends belong to the calling endpoint's own store: the object it matched, and what it calls that object. A mapping only ever travels from an endpoint to agrirouter. An endpoint onboarded again under an `external_id` its application kept a correspondence table for re-declares that table here, agrirouter having discarded the mapping with the removed endpoint.
+// Both ends belong to the calling endpoint's own store: the object it matched, and what it calls that object. A binding only ever travels from an endpoint to agrirouter. An endpoint onboarded again under an `external_id` its application kept a correspondence table for re-declares that table here, agrirouter having discarded the mapping with the removed endpoint.
 type IdMappingBinding struct {
 	AgrirouterId openapi_types.UUID `json:"agrirouter_id"`
 	LocalId      string             `json:"local_id"`
@@ -645,7 +645,7 @@ type InitialLoadStatus struct {
 	// EndpointId The agrirouter identifier of the endpoint this resource belongs to. The path addresses it by the application's own `external_id`.
 	EndpointId *openapi_types.UUID `json:"endpoint_id,omitempty"`
 
-	// PreviousLoadCompletedAt When this endpoint last reached `COMPLETED`, present only if it has. Its presence means the canonical set now arriving is a repeat load — the endpoint took part before and has returned, having been deselected, had its masterdata route removed, or had a further entity type selected on it. Each of those is the user's act: an application cannot ask for the set again. The identifier mapping survived all of them, so the objects arrive carrying the endpoint's own `referenceId` and match rather than reconcile. An endpoint MUST NOT take the arrival of a canonical set as evidence of a first connection: without this check it creates local duplicates of data it already holds.
+	// PreviousLoadCompletedAt When this endpoint last reached `COMPLETED`, present only if it has. Its presence means the canonical set now arriving is a repeat load — the endpoint took part before and has returned, having been deselected, had its masterdata route removed, or had a further entity type selected on it. Each of those is the user's act: an application cannot ask for the set again. The identifier mapping survived all of them, so the objects arrive carrying the endpoint's own `referenceId`, with nothing to match or reconcile. An endpoint MUST NOT take the arrival of a canonical set as evidence of a first connection: without this check it creates local duplicates of data it already holds.
 	PreviousLoadCompletedAt *time.Time `json:"previous_load_completed_at,omitempty"`
 
 	// RejectedIdMappings Bindings supplied on this request that could not be recorded, each with its `reason` and, where one exists, the mapping that stands in its way. They do not fail the transition: one unresolvable pair should not block the load of a set. The endpoint resolves them as it resolves a `409` on the per-entity operation, and rebinds through that operation once it has. Recomputed on every request that carries `id_mappings`, including a repeat of the transition, so a retry after a lost response reports the current outcome rather than the first.

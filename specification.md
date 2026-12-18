@@ -92,6 +92,49 @@ agrirouter identifier:
 the stable, globally unique identifier that agrirouter assigns to the canonical
   object. Formatted as a UUID [RFC 4122](https://www.rfc-editor.org/rfc/rfc4122).
 
+Identifier mapping:
+agrirouter's per-endpoint table from an endpoint's `(type, local_id)` to the
+  `agrirouter_id` of a canonical object; *mapping* for short. It is not a
+  "binding table": not every entry in it was bound (see
+  [Identifier mapping](#identifier-mapping)).
+
+Mapping entry:
+one row of the identifier mapping, however it was created: by a send that
+  created the canonical object, or by a bind.
+
+Bound:
+said of a local identifier or an agrirouter identifier that has a mapping entry
+  for the endpoint, however that entry was created, as in the rejection reasons
+  `LOCAL_ID_ALREADY_BOUND` and `AGRIROUTER_ID_ALREADY_BOUND`.
+
+Bind:
+the endpoint's explicit declaration that a canonical object is one of its
+  records: `PUT /masterdata/<types>/{local_id}/id-mapping/{agrirouter_id}`, or in
+  bulk in `id_mappings` on the confirmation that ends reconciliation (see
+  [Identifier mapping](#identifier-mapping)). A *binding* is one such pair as
+  submitted (`IdMappingBinding`). Binding creates a mapping entry; it is not a
+  change to the entity.
+
+Correct:
+to replace a set of the endpoint's mapping entries as one target state, with
+  `POST /masterdata/<types>/id-mapping-corrections` (see
+  [Correcting a binding](#correcting-a-binding)). A correction is neither a
+  re-bind nor an unbind of single pairs.
+
+Match:
+the endpoint's decision, by a person or by a rule, that a received object and a
+  local record are the same entity. A match can be wrong, and a correction is
+  how it is repaired; agrirouter never matches. A lookup by identifier is not a
+  match: an object that arrives carrying the endpoint's `local_id`, or that the
+  application resolves by `agrirouter_id` in its own correspondence table, needs
+  no decision.
+
+Reconciliation:
+the initial-load phase (`RECONCILING`) in which the endpoint matches the
+  canonical set against its own data, resolves conflicts, and ends by confirming
+  with its bindings (see [Initial load](#initial-load)). An identity change after
+  the initial load is a correction, not a reconciliation.
+
 Source endpoint:
 for a given change, the endpoint through which it was written. agrirouter
   records it on the revision the change produces, as `source_endpoint_id`.
@@ -721,7 +764,7 @@ bindings it did not declare.
 An application SHOULD retain its correspondence table for an endpoint it removes,
 under the endpoint's `external_id`. When it onboards an endpoint under the same
 `external_id` again, the canonical set arrives carrying no local identifiers. A
-application that kept its table matches each object it still holds by
+application that kept its table resolves each object it still holds by
 `agrirouter_id` and confirms the bindings in bulk, so the re-onboarding reconciles
 without its user; only what diverged while the endpoint was absent can need one.
 An application that kept no table reconciles by content, as on a first load.
@@ -875,8 +918,8 @@ state, and no stream, per entity type. The defined progression is:
 The set is fixed when the load starts. An entity type opted in while the
 endpoint is in any of these states restarts the load: the endpoint re-enters
 `LOADING_FROM_AGRIROUTER` and the set is sent again, now including the new
-type. What was loaded before arrives matched, the identifier mapping being
-unaffected (see [Re-connection](#re-connection)), so the cost of the repeat is
+type. What was loaded before arrives carrying the endpoint's `local_id`, the
+identifier mapping being unaffected (see [Re-connection](#re-connection)), so the cost of the repeat is
 bandwidth rather than reconciliation.
 
 An initial-load stream carries **no delivery position**, because it delivers a
@@ -1172,7 +1215,7 @@ it was not taking part, so it re-sends the canonical set rather than a delta.
 
 Because the mapping survived, that set is delivered with each object carrying the
 endpoint's own `local_id` (see [Identifier mapping](#identifier-mapping)), so
-matching is mechanical and an application that still holds its data has nothing to
+there is nothing to match: an application that still holds its data has nothing to
 reconcile and nothing to bind. Reconciliation is only as large as the divergence
 that accumulated while the endpoint was away.
 
@@ -1200,7 +1243,7 @@ and onboards it again is a new endpoint to agrirouter, even under the same
 `external_id`: it has no initial-load state and no repeat marker, and the set it is
 then initially loaded with arrives carrying no `local_id`s. An application that
 retained its correspondence table for that `external_id` knows better than the
-missing marker says: it matches the set by `agrirouter_id`, binds in bulk on the
+missing marker says: it resolves the set by `agrirouter_id`, binds in bulk on the
 confirmation, and creates locally only what its table does not name.
 
 ### Masterdata reset

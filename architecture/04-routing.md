@@ -35,7 +35,7 @@ The masterdata route is a new type of route, `masterdataRoute(endpointId, types)
 - it names one endpoint and a set of entity types, rather than a pair of endpoints
 - it is created and edited by the user in agrirouter; remote application connection (RAC) does not cover it, since the selection is the user's to make, not the partner's
 
-If a user removes an endpoint's masterdata route after data from that endpoint has already been written to the SSOT, it might be tempting to clean out the data owned by that endpoint. This would be complex and potentially not what the user expects, so the data should remain. The endpoint's identifier mapping remains with it, so that re-adding the route is a matched re-load rather than a fresh reconciliation ([Disconnection and re-connection](../specification.md#disconnection-and-re-connection)).
+If a user removes an endpoint's masterdata route after data from that endpoint has already been written to the SSOT, it might be tempting to clean out the data owned by that endpoint. This would be complex and potentially not what the user expects, so the data should remain. The endpoint's identifier mapping remains with it, so that re-adding the route is a re-load that arrives carrying the endpoint's `local_id`s rather than a fresh reconciliation ([Disconnection and re-connection](../specification.md#disconnection-and-re-connection)).
 
 ### Not in MVP: "read only" routes
 
