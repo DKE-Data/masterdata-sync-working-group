@@ -99,14 +99,14 @@ The exit is not a read of the mapping but a re-load, and the endpoint cannot
 start one: nothing re-enters `LOADING_FROM_AGRIROUTER` but a user's opt-in
 ([ADR 06](./06-initial-load.md#there-is-no-way-to-ask-for-the-set-again)). Each delivered object then carries that endpoint's
 own `local_id` wherever agrirouter holds one. The correspondence comes back attached to the objects, which is where this
-design puts it anyway - it is the same delivery that makes a repeat load *match*
-rather than reconcile.
+design puts it anyway - it is the same delivery that lets a repeat load arrive
+carrying the endpoint's `local_id`s rather than be reconciled.
 
 The re-load has to be of the same endpoint. Removing the endpoint and onboarding
 it again is not an exit: agrirouter discards the mapping with the endpoint
 ([ADR 15](./15-endpoint-scope-of-mappings.md)), so the new endpoint's set arrives
 carrying no `local_id`s, and only a correspondence table the application kept
-itself can match it.
+itself can resolve it by `agrirouter_id`.
 
 That costs the endpoint's whole canonical set in bandwidth to recover two
 identifiers per object, and it is the deliberate trade: agrirouter does not hand an application its

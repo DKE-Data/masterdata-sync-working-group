@@ -135,7 +135,8 @@ func TestResponseEndingIsNotProofTheSetArrived(t *testing.T) {
 	}
 
 	// The half set applied on the dropped attempt is not applied twice: the
-	// second take matches it through the mapping the first one wrote.
+	// second take resolves it by agrirouterId through the mapping the first one
+	// wrote.
 	if res.Created > 2 {
 		t.Errorf("created %d records for 2 canonical objects", res.Created)
 	}
@@ -248,8 +249,8 @@ func TestRecordsTheSetDidNotContainAreOfferedBack(t *testing.T) {
 
 func TestRepeatLoadIsRecognisedAndMatchesRatherThanReconciles(t *testing.T) {
 	// Opting into a further entity type restarts the load. The mapping survives,
-	// so the same objects arrive carrying this endpoint's own localId and match
-	// rather than reconcile — and previousLoadCompletedAt is what says so before
+	// so the same objects arrive carrying this endpoint's own localId, with
+	// nothing to match or reconcile — and previousLoadCompletedAt is what says so before
 	// a single object has been applied.
 	h := newHarness(t)
 	contributed(t, h, "Hof Nord")
@@ -275,7 +276,7 @@ func TestRepeatLoadIsRecognisedAndMatchesRatherThanReconciles(t *testing.T) {
 		t.Error("a load after a completed one must be recognised as a repeat")
 	}
 	if second.Created != 0 || second.Matched != 0 {
-		t.Errorf("created %d and matched %d, want the set to arrive already matched",
+		t.Errorf("created %d and matched %d, want the set to arrive carrying its local identifiers",
 			second.Created, second.Matched)
 	}
 

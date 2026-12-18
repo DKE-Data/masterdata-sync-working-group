@@ -67,7 +67,7 @@ removing the masterdata route keep it, as before.
 
 An application SHOULD keep its own correspondence table for a removed endpoint's
 `external_id`. On re-onboarding the canonical set arrives with no `local_id`s
-and no repeat marker; an application that kept the table matches it by
+and no repeat marker; an application that kept the table resolves it by
 `agrirouter_id` and re-binds in bulk on the initial-load confirmation, so the
 re-onboarding reconciles without its user. Only what diverged while the
 endpoint was absent can need one. The user still creates the masterdata route
@@ -85,7 +85,7 @@ the tables it kept, which would otherwise name objects that no longer exist.
 |---|---|
 | Keep `(application, tenant, local_id)` | Every integrator with one store per endpoint keeps a second mapping of its own, which is the burden the identifier mapping exists to take away. One store per organization or account is common, not exotic. |
 | Key by the agrirouter endpoint id | Equivalent while the endpoint lives. The `external_id` is what the application's own table and the initial-load paths already use, and it is what a re-onboarded endpoint shares with the removed one. |
-| Mapping survives endpoint removal | Matches a re-onboarded endpoint without the application's help, but leaves mappings with no endpoint to own them, and with them the question of how long agrirouter keeps them for an endpoint that may never return. Every other piece of an endpoint's state ends with it. |
+| Mapping survives endpoint removal | Delivers a re-onboarded endpoint's set carrying its `local_id`s without the application's help, but leaves mappings with no endpoint to own them, and with them the question of how long agrirouter keeps them for an endpoint that may never return. Every other piece of an endpoint's state ends with it. |
 
 
 ## Consequences
@@ -104,4 +104,5 @@ the tables it kept, which would otherwise name objects that no longer exist.
   stays per application.
 - **An application that keeps its table re-onboards without user intervention.** agrirouter
   discards a removed endpoint's mapping, so the re-onboarded endpoint's set
-  arrives unmatched; the application's own table is what matches it.
+  arrives carrying no `local_id`s; the application's own table is what resolves it
+  by `agrirouter_id`.

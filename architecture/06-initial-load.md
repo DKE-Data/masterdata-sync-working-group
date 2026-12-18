@@ -65,8 +65,8 @@ An application that removed the endpoint and onboarded it again gets no such
 discount from agrirouter: the mapping was discarded with the endpoint it deleted
 ([ADR 15](./15-endpoint-scope-of-mappings.md)), so the new endpoint runs a first
 load in full, with no repeat marker. It can however save a
-correspondence table for the `external_id`, so the set is matched automatically by
-`agrirouter_id`, and the confirmation of step 4 re-binds it in bulk.
+correspondence table for the `external_id`, so the set is resolved by
+`agrirouter_id` without a person, and the confirmation of step 4 re-binds it in bulk.
 `previous_load_completed_at` on the initial-load resource is what tells the endpoint
 which of the two it is in, and an endpoint that ignores it duplicates its own data.
 Opting a type out leaves the state alone - the endpoint is still in step for what
@@ -326,7 +326,7 @@ what is one job in the partner's software.
 One state and one stream per endpoint puts the order where the knowledge is.
 The one situation the per-type design handled for free - a type added mid-load -
 is handled by fixing the set when a load starts and restarting the load when the
-set would change, which costs a repeat delivery of already-matched objects and
+set would change, which costs a repeat delivery of already-loaded objects and
 nothing else. The per-type granularity of a dropped connection is given up: a
 drop costs the whole set, as an interrupted sweep does on the live stream.
 
@@ -347,7 +347,7 @@ drop costs the whole set, as an interrupted sweep does on the live stream.
 - Confirming from `LOADING_FROM_AGRIROUTER` is a `409`. An endpoint cannot have reconciled a set it has not finished receiving.
 - Repeating the current transition is `200`, with `id_mappings` re-applied and `rejected_id_mappings` recomputed. A lost response on the confirmation is recovered by sending it again, which is the only recovery available since the mapping cannot be read back.
 - The initial-load stream is per endpoint, like the state it serves, and agrirouter orders it: a referenced object precedes the objects referencing it, across every opted-in type, and opt-in closure guarantees the target is in the set. The endpoint applies objects as they arrive and sequences nothing. The order is agrirouter's to change, and the specification says so; an endpoint that reads anything but resolvable references out of it is relying on an implementation detail.
-- Adding an entity type restarts the endpoint's load. The set is fixed when a load starts, and there is one load per endpoint, so a type opted in later is delivered by sending the whole set again. Already-loaded objects arrive matched, so the repeat costs bandwidth, not reconciliation. Opting a type out leaves the state where it is, unless it was the last one.
+- Adding an entity type restarts the endpoint's load. The set is fixed when a load starts, and there is one load per endpoint, so a type opted in later is delivered by sending the whole set again. Already-loaded objects arrive carrying the endpoint's `local_id`, so the repeat costs bandwidth, not reconciliation. Opting a type out leaves the state where it is, unless it was the last one.
 - Initial-load state is keyed per endpoint, while the delivery cursor is keyed per application ([ADR 07](./07-sync-streaming.md)). The live stream therefore carries endpoints at every phase of initial load at once, and an application MUST NOT treat "my stream is in initial load" as a single condition.
 - Because event delivery does not expire, an endpoint can sit in either loading state indefinitely without putting its application's position at risk. The only cost of a slow user is a canonical set that has moved on.
 - Several details remain open: best-practice guidance for implementors on conflicts and differing requirements.

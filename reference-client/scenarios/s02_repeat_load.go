@@ -10,7 +10,7 @@ import (
 func repeatLoad() Scenario {
 	return Scenario{
 		Number: 2,
-		Title:  "Repeat load after opt-out and opt-in, matched through the surviving mapping",
+		Title:  "Repeat load after opt-out and opt-in, resolved through the surviving mapping",
 		Spec:   []string{"Initial load", "Re-connection", "Identifier mapping"},
 		Run:    runRepeatLoad,
 	}
