@@ -135,6 +135,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/parties/{local_id}/id-mapping/{agrirouter_id}:
     parameters:
@@ -168,6 +172,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/MappingConflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/parties/id-mapping-corrections:
     parameters:
@@ -204,6 +212,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/MappingConflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/parties/{local_id}/archiving:
     parameters:
@@ -239,6 +251,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/parties/{local_id}/unarchiving:
     parameters:
@@ -275,6 +291,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/parties/requests:
     parameters:
@@ -305,6 +325,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   # --------------------------------------------------------------------- farms
 
@@ -376,6 +400,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/farms/{local_id}/id-mapping/{agrirouter_id}:
     parameters:
@@ -409,6 +437,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/MappingConflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/farms/id-mapping-corrections:
     parameters:
@@ -445,6 +477,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/MappingConflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/farms/{local_id}/archiving:
     parameters:
@@ -480,6 +516,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/farms/{local_id}/unarchiving:
     parameters:
@@ -516,6 +556,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/farms/requests:
     parameters:
@@ -546,6 +590,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   # -------------------------------------------------------------------- fields
 
@@ -617,6 +665,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/fields/{local_id}/id-mapping/{agrirouter_id}:
     parameters:
@@ -650,6 +702,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/MappingConflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/fields/id-mapping-corrections:
     parameters:
@@ -686,6 +742,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/MappingConflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/fields/{local_id}/archiving:
     parameters:
@@ -721,6 +781,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/fields/{local_id}/unarchiving:
     parameters:
@@ -757,6 +821,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/fields/requests:
     parameters:
@@ -787,6 +855,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   # ---------------------------------------------------------- field-boundaries
 
@@ -862,6 +934,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/field-boundaries/{local_id}/id-mapping/{agrirouter_id}:
     parameters:
@@ -895,6 +971,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/MappingConflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/field-boundaries/id-mapping-corrections:
     parameters:
@@ -931,6 +1011,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/MappingConflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/field-boundaries/{local_id}/archiving:
     parameters:
@@ -966,6 +1050,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/field-boundaries/{local_id}/unarchiving:
     parameters:
@@ -1003,6 +1091,10 @@ paths:
           $ref: '#/components/responses/RevisionConflict'
         '428':
           $ref: '#/components/responses/BaseRevisionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /masterdata/field-boundaries/requests:
     parameters:
@@ -1033,6 +1125,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   # ------------------------------------------------------------------- events
 
@@ -1127,6 +1223,10 @@ paths:
                   - $ref: '#/components/schemas/Entity'
                   - $ref: '#/components/schemas/RouteChangedEventData'
                   - $ref: '#/components/schemas/MasterdataResetEventData'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   # ------------------------------------------------------------ configuration
 
@@ -1289,6 +1389,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /endpoints/{external_id}/masterdata-initial-load/status:
     parameters:
@@ -1336,6 +1440,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
     put:
       tags: [InitialLoad]
       summary: Set the endpoint's initial load state
@@ -1356,8 +1464,10 @@ paths:
         in `id_mappings`, so the objects the endpoint matched resolve to the
         canonical objects they were matched to. From that point the endpoint sends
         the objects it knows about via the ordinary PUT operations. Set
-        `COMPLETED` once the endpoint has sent everything, after which
-        steady-state (day-2) synchronization applies.
+        `COMPLETED` once the endpoint has sent everything and agrirouter has
+        stored it, after which steady-state (day-2) synchronization applies.
+        Do not set it while an object is still to be sent again after a `429`
+        or `503`: agrirouter cannot tell that the object is missing.
 
 
         Setting `LOADING_TO_AGRIROUTER` while the endpoint is still
@@ -1403,6 +1513,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/InitialLoadConflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /endpoints/{external_id}/masterdata-initial-load/user-attention:
     parameters:
@@ -1461,6 +1575,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
 components:
   securitySchemes:
@@ -1718,6 +1836,35 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: >
+        The application sent more requests than its rate limit allows. The
+        request was not processed. The application sends it again after the time
+        in `Retry-After`, with backoff, and does not treat it as refused.
+      headers:
+        Retry-After:
+          description: Number of seconds to wait before sending the request again.
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServiceUnavailable:
+      description: >
+        agrirouter is temporarily overloaded or unavailable. The application
+        sends the request again after the time in `Retry-After`, or with
+        exponential backoff where the header is absent, and does not treat it as
+        refused.
+      headers:
+        Retry-After:
+          description: >
+            Number of seconds to wait before sending the request again. Not
+            every `503` carries it.
+          schema:
+            type: integer
+            minimum: 1
 
   schemas:
     Error:

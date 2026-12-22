@@ -1010,6 +1010,9 @@ type PutConflict = PutConflictError
 // RevisionConflict The `412` or `428` of a write: an `Error` carrying the revision the object is currently at, so that the client has the answer a rejected write would otherwise have to fetch separately.
 type RevisionConflict = RevisionConflictError
 
+// TooManyRequests defines model for TooManyRequests.
+type TooManyRequests = Error
+
 // ValidationError defines model for ValidationError.
 type ValidationError = Error
 

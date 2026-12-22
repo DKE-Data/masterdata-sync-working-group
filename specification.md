@@ -913,7 +913,7 @@ state, and no stream, per entity type. The defined progression is:
    Order is agrirouter's, not the endpoint's. agrirouter MUST deliver the set so that a referenced object precedes the objects that reference it, as it does for catch-up on the live stream (see [Downtime and resume](#downtime-and-resume)); opt-in is dependency-closed (see [Routing and opt-in](#routing-and-opt-in)), so the target of every reference to a selected entity type is in the set, and an endpoint can apply each object as it arrives. A [weak reference](#weak-references) is the exception: its target may come later. That references resolve is the only property of the order an endpoint may rely on. The order itself is unspecified beyond that and may change in a later version of this document, so an endpoint MUST NOT depend on the position of one entity type relative to another, and SHOULD NOT read completeness of an entity type out of the order it receives objects in. An object arriving on the live stream may reference one the set has not delivered yet (see [A live change may reference what the set has not delivered](#a-live-change-may-reference-what-the-set-has-not-delivered)).
 2. **`RECONCILING`.** agrirouter advances the state once it has sent the whole set, and closes the stream's HTTP response after it. The endpoint now reconciles the set against its own data, which includes resolving conflicts with its user and this might take some time.
 3. **`LOADING_TO_AGRIROUTER`.** Set by the endpoint to confirm it has finished reconciliation and is sending the bindings it has produced (see [Identifier mapping](#identifier-mapping)). It then sends agrirouter any objects not yet in the SSOT and objects it changed while resolving conflicts. This state cannot be reached without firstly being in `RECONCILING`.
-4. **`COMPLETED`.** Set by the endpoint once it has sent everything. From this point on, initial load is done and further changes are communicated on long-lived `/masterdata/events` stream.
+4. **`COMPLETED`.** Set by the endpoint once it has sent everything and agrirouter has stored it (see [Rate limiting](#rate-limiting)). From this point on, initial load is done and further changes are communicated on long-lived `/masterdata/events` stream.
 
 The set is fixed when the load starts. An entity type opted in while the
 endpoint is in any of these states restarts the load: the endpoint re-enters
@@ -1429,6 +1429,39 @@ guards apply by `revision`, and takes the revision from the response. A merged
 response would be one more case of a response carrying content the application
 did not send. The design considered for it is recorded in
 [ADR 05](architecture/05-stale-reads.md#not-in-mvp-automatic-conflict-resolution).
+
+## Rate limiting
+
+agrirouter limits how many requests an application may send, and it may refuse
+requests while it is overloaded. Both are temporary and say nothing about the
+content of the request:
+
+- **`429 Too Many Requests`**: the application is over its rate limit. The limit applies per application, across all its tenants and all operations. Its value is operational and not part of this protocol.
+- **`503 Service Unavailable`**: agrirouter cannot take the request at the moment, whatever the application's own rate.
+
+A `429` carries a `Retry-After` header with the number of seconds to wait. A `503`
+may carry it.
+
+An application that receives either:
+
+- MUST treat the request as not yet done, and MUST NOT treat the object as refused.
+- MUST keep retrying a write until agrirouter answers it with another status, and MUST NOT give up after a fixed number of attempts. An overload can last for minutes when many endpoints load at once.
+- SHOULD wait at least the time in `Retry-After`. Where the header is absent, or the retry fails again, it SHOULD back off exponentially with random jitter, up to a maximum delay.
+- SHOULD limit how many writes it has in flight at once, and SHOULD send live changes ahead of the objects of an initial load.
+
+Retrying a write is safe, because a write that changes nothing is a no-op (see
+[Concurrency control](#concurrency-control)). A newer local change to the object
+replaces the write that is waiting.
+
+An object is sent only after the objects it references are stored, so one object
+that is given up on also keeps every object below it out of agrirouter.
+Therefore an endpoint MUST NOT set its [initial load](#initial-load) to
+`COMPLETED` while an object it holds could not be stored because of a `429`, a
+`503`, or a missing answer. It stays in `LOADING_TO_AGRIROUTER` and keeps
+retrying. agrirouter does not know what an endpoint holds, so it cannot detect the
+gap, and nothing sends the object later. An object that agrirouter refuses for
+its content or its mapping is not retried unchanged: the endpoint's software or
+its user resolves it (see [Reporting that a user is needed](#reporting-that-a-user-is-needed)).
 
 ## Applying what agrirouter returns
 
