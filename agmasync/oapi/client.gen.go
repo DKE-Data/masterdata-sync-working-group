@@ -136,7 +136,7 @@ type ClientInterface interface {
 	//
 	// Sets the endpoint's initial-load `state`. The states advance in order and agrirouter rejects any other transition with `409`. The two transitions available here are the endpoint's own: the confirmation and the completion.
 	//
-	// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything, after which steady-state (day-2) synchronization applies.
+	// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything and agrirouter has stored it, after which steady-state (day-2) synchronization applies. Do not set it while an object is still to be sent again after a `429` or `503`: agrirouter cannot tell that the object is missing.
 	//
 	// Setting `LOADING_TO_AGRIROUTER` while the endpoint is still `LOADING_FROM_AGRIROUTER` is rejected with `409`: the endpoint cannot have reconciled a set it has not finished receiving. An endpoint enters `LOADING_FROM_AGRIROUTER` when it is opted in, when an entity type is added, or when a user asks agrirouter to load it again, and leaves it when agrirouter has sent the set — none of which happens through this operation.
 	//
@@ -153,7 +153,7 @@ type ClientInterface interface {
 	//
 	// Sets the endpoint's initial-load `state`. The states advance in order and agrirouter rejects any other transition with `409`. The two transitions available here are the endpoint's own: the confirmation and the completion.
 	//
-	// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything, after which steady-state (day-2) synchronization applies.
+	// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything and agrirouter has stored it, after which steady-state (day-2) synchronization applies. Do not set it while an object is still to be sent again after a `429` or `503`: agrirouter cannot tell that the object is missing.
 	//
 	// Setting `LOADING_TO_AGRIROUTER` while the endpoint is still `LOADING_FROM_AGRIROUTER` is rejected with `409`: the endpoint cannot have reconciled a set it has not finished receiving. An endpoint enters `LOADING_FROM_AGRIROUTER` when it is opted in, when an entity type is added, or when a user asks agrirouter to load it again, and leaves it when agrirouter has sent the set — none of which happens through this operation.
 	//
@@ -639,7 +639,7 @@ func (c *Client) GetInitialLoadStatus(ctx context.Context, externalId ExternalId
 //
 // Sets the endpoint's initial-load `state`. The states advance in order and agrirouter rejects any other transition with `409`. The two transitions available here are the endpoint's own: the confirmation and the completion.
 //
-// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything, after which steady-state (day-2) synchronization applies.
+// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything and agrirouter has stored it, after which steady-state (day-2) synchronization applies. Do not set it while an object is still to be sent again after a `429` or `503`: agrirouter cannot tell that the object is missing.
 //
 // Setting `LOADING_TO_AGRIROUTER` while the endpoint is still `LOADING_FROM_AGRIROUTER` is rejected with `409`: the endpoint cannot have reconciled a set it has not finished receiving. An endpoint enters `LOADING_FROM_AGRIROUTER` when it is opted in, when an entity type is added, or when a user asks agrirouter to load it again, and leaves it when agrirouter has sent the set — none of which happens through this operation.
 //
@@ -666,7 +666,7 @@ func (c *Client) SetInitialLoadStateWithBody(ctx context.Context, externalId Ext
 //
 // Sets the endpoint's initial-load `state`. The states advance in order and agrirouter rejects any other transition with `409`. The two transitions available here are the endpoint's own: the confirmation and the completion.
 //
-// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything, after which steady-state (day-2) synchronization applies.
+// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything and agrirouter has stored it, after which steady-state (day-2) synchronization applies. Do not set it while an object is still to be sent again after a `429` or `503`: agrirouter cannot tell that the object is missing.
 //
 // Setting `LOADING_TO_AGRIROUTER` while the endpoint is still `LOADING_FROM_AGRIROUTER` is rejected with `409`: the endpoint cannot have reconciled a set it has not finished receiving. An endpoint enters `LOADING_FROM_AGRIROUTER` when it is opted in, when an entity type is added, or when a user asks agrirouter to load it again, and leaves it when agrirouter has sent the set — none of which happens through this operation.
 //
@@ -3456,7 +3456,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Sets the endpoint's initial-load `state`. The states advance in order and agrirouter rejects any other transition with `409`. The two transitions available here are the endpoint's own: the confirmation and the completion.
 	//
-	// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything, after which steady-state (day-2) synchronization applies.
+	// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything and agrirouter has stored it, after which steady-state (day-2) synchronization applies. Do not set it while an object is still to be sent again after a `429` or `503`: agrirouter cannot tell that the object is missing.
 	//
 	// Setting `LOADING_TO_AGRIROUTER` while the endpoint is still `LOADING_FROM_AGRIROUTER` is rejected with `409`: the endpoint cannot have reconciled a set it has not finished receiving. An endpoint enters `LOADING_FROM_AGRIROUTER` when it is opted in, when an entity type is added, or when a user asks agrirouter to load it again, and leaves it when agrirouter has sent the set — none of which happens through this operation.
 	//
@@ -3473,7 +3473,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Sets the endpoint's initial-load `state`. The states advance in order and agrirouter rejects any other transition with `409`. The two transitions available here are the endpoint's own: the confirmation and the completion.
 	//
-	// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything, after which steady-state (day-2) synchronization applies.
+	// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything and agrirouter has stored it, after which steady-state (day-2) synchronization applies. Do not set it while an object is still to be sent again after a `429` or `503`: agrirouter cannot tell that the object is missing.
 	//
 	// Setting `LOADING_TO_AGRIROUTER` while the endpoint is still `LOADING_FROM_AGRIROUTER` is rejected with `409`: the endpoint cannot have reconciled a set it has not finished receiving. An endpoint enters `LOADING_FROM_AGRIROUTER` when it is opted in, when an entity type is added, or when a user asks agrirouter to load it again, and leaves it when agrirouter has sent the set — none of which happens through this operation.
 	//
@@ -3977,6 +3977,16 @@ func (r PutEndpointResponse) ContentType() string {
 	return ""
 }
 
+// StreamInitialLoadEventsResponse429Headers the declared response headers of an HTTP 429 response for StreamInitialLoadEvents
+type StreamInitialLoadEventsResponse429Headers struct {
+	RetryAfter *int
+}
+
+// StreamInitialLoadEventsResponse503Headers the declared response headers of an HTTP 503 response for StreamInitialLoadEvents
+type StreamInitialLoadEventsResponse503Headers struct {
+	RetryAfter *int
+}
+
 type StreamInitialLoadEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -3984,6 +3994,12 @@ type StreamInitialLoadEventsResponse struct {
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *StreamInitialLoadEventsResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *StreamInitialLoadEventsResponse503Headers
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -3994,6 +4010,11 @@ func (r StreamInitialLoadEventsResponse) GetJSON403() *Forbidden {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r StreamInitialLoadEventsResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r StreamInitialLoadEventsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4025,6 +4046,16 @@ func (r StreamInitialLoadEventsResponse) ContentType() string {
 	return ""
 }
 
+// GetInitialLoadStatusResponse429Headers the declared response headers of an HTTP 429 response for GetInitialLoadStatus
+type GetInitialLoadStatusResponse429Headers struct {
+	RetryAfter *int
+}
+
+// GetInitialLoadStatusResponse503Headers the declared response headers of an HTTP 503 response for GetInitialLoadStatus
+type GetInitialLoadStatusResponse503Headers struct {
+	RetryAfter *int
+}
+
 type GetInitialLoadStatusResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4034,6 +4065,12 @@ type GetInitialLoadStatusResponse struct {
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetInitialLoadStatusResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetInitialLoadStatusResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -4049,6 +4086,11 @@ func (r GetInitialLoadStatusResponse) GetJSON403() *Forbidden {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r GetInitialLoadStatusResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetInitialLoadStatusResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4080,6 +4122,16 @@ func (r GetInitialLoadStatusResponse) ContentType() string {
 	return ""
 }
 
+// SetInitialLoadStateResponse429Headers the declared response headers of an HTTP 429 response for SetInitialLoadState
+type SetInitialLoadStateResponse429Headers struct {
+	RetryAfter *int
+}
+
+// SetInitialLoadStateResponse503Headers the declared response headers of an HTTP 503 response for SetInitialLoadState
+type SetInitialLoadStateResponse503Headers struct {
+	RetryAfter *int
+}
+
 type SetInitialLoadStateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4093,6 +4145,12 @@ type SetInitialLoadStateResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *InitialLoadConflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *SetInitialLoadStateResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *SetInitialLoadStateResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -4118,6 +4176,11 @@ func (r SetInitialLoadStateResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r SetInitialLoadStateResponse) GetJSON409() *InitialLoadConflict {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SetInitialLoadStateResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4149,6 +4212,16 @@ func (r SetInitialLoadStateResponse) ContentType() string {
 	return ""
 }
 
+// ReportUserAttentionResponse429Headers the declared response headers of an HTTP 429 response for ReportUserAttention
+type ReportUserAttentionResponse429Headers struct {
+	RetryAfter *int
+}
+
+// ReportUserAttentionResponse503Headers the declared response headers of an HTTP 503 response for ReportUserAttention
+type ReportUserAttentionResponse503Headers struct {
+	RetryAfter *int
+}
+
 type ReportUserAttentionResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4160,6 +4233,12 @@ type ReportUserAttentionResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ReportUserAttentionResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *ReportUserAttentionResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -4180,6 +4259,11 @@ func (r ReportUserAttentionResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r ReportUserAttentionResponse) GetJSON409() *Error {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ReportUserAttentionResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4211,9 +4295,30 @@ func (r ReportUserAttentionResponse) ContentType() string {
 	return ""
 }
 
+// StreamMasterdataEventsResponse429Headers the declared response headers of an HTTP 429 response for StreamMasterdataEvents
+type StreamMasterdataEventsResponse429Headers struct {
+	RetryAfter *int
+}
+
+// StreamMasterdataEventsResponse503Headers the declared response headers of an HTTP 503 response for StreamMasterdataEvents
+type StreamMasterdataEventsResponse503Headers struct {
+	RetryAfter *int
+}
+
 type StreamMasterdataEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *StreamMasterdataEventsResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *StreamMasterdataEventsResponse503Headers
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r StreamMasterdataEventsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4245,6 +4350,16 @@ func (r StreamMasterdataEventsResponse) ContentType() string {
 	return ""
 }
 
+// CorrectFarmMappingsResponse429Headers the declared response headers of an HTTP 429 response for CorrectFarmMappings
+type CorrectFarmMappingsResponse429Headers struct {
+	RetryAfter *int
+}
+
+// CorrectFarmMappingsResponse503Headers the declared response headers of an HTTP 503 response for CorrectFarmMappings
+type CorrectFarmMappingsResponse503Headers struct {
+	RetryAfter *int
+}
+
 type CorrectFarmMappingsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4256,6 +4371,12 @@ type CorrectFarmMappingsResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *MappingConflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CorrectFarmMappingsResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CorrectFarmMappingsResponse503Headers
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -4276,6 +4397,11 @@ func (r CorrectFarmMappingsResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r CorrectFarmMappingsResponse) GetJSON409() *MappingConflict {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CorrectFarmMappingsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4307,6 +4433,16 @@ func (r CorrectFarmMappingsResponse) ContentType() string {
 	return ""
 }
 
+// RequestFarmResponse429Headers the declared response headers of an HTTP 429 response for RequestFarm
+type RequestFarmResponse429Headers struct {
+	RetryAfter *int
+}
+
+// RequestFarmResponse503Headers the declared response headers of an HTTP 503 response for RequestFarm
+type RequestFarmResponse503Headers struct {
+	RetryAfter *int
+}
+
 type RequestFarmResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4314,6 +4450,12 @@ type RequestFarmResponse struct {
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *RequestFarmResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *RequestFarmResponse503Headers
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -4324,6 +4466,11 @@ func (r RequestFarmResponse) GetJSON403() *Forbidden {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r RequestFarmResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RequestFarmResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4355,6 +4502,16 @@ func (r RequestFarmResponse) ContentType() string {
 	return ""
 }
 
+// PutFarmResponse429Headers the declared response headers of an HTTP 429 response for PutFarm
+type PutFarmResponse429Headers struct {
+	RetryAfter *int
+}
+
+// PutFarmResponse503Headers the declared response headers of an HTTP 503 response for PutFarm
+type PutFarmResponse503Headers struct {
+	RetryAfter *int
+}
+
 type PutFarmResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4372,6 +4529,12 @@ type PutFarmResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *PutFarmResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PutFarmResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -4409,6 +4572,11 @@ func (r PutFarmResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
 }
 
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PutFarmResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
 // GetBody returns the raw response body bytes
 func (r PutFarmResponse) GetBody() []byte {
 	return r.Body
@@ -4438,6 +4606,16 @@ func (r PutFarmResponse) ContentType() string {
 	return ""
 }
 
+// ArchiveFarmResponse429Headers the declared response headers of an HTTP 429 response for ArchiveFarm
+type ArchiveFarmResponse429Headers struct {
+	RetryAfter *int
+}
+
+// ArchiveFarmResponse503Headers the declared response headers of an HTTP 503 response for ArchiveFarm
+type ArchiveFarmResponse503Headers struct {
+	RetryAfter *int
+}
+
 type ArchiveFarmResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4451,6 +4629,12 @@ type ArchiveFarmResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ArchiveFarmResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *ArchiveFarmResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -4476,6 +4660,11 @@ func (r ArchiveFarmResponse) GetJSON412() *RevisionConflict {
 // GetJSON428 returns the response for an HTTP 428 `application/json` response
 func (r ArchiveFarmResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ArchiveFarmResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4507,6 +4696,16 @@ func (r ArchiveFarmResponse) ContentType() string {
 	return ""
 }
 
+// BindFarmMappingResponse429Headers the declared response headers of an HTTP 429 response for BindFarmMapping
+type BindFarmMappingResponse429Headers struct {
+	RetryAfter *int
+}
+
+// BindFarmMappingResponse503Headers the declared response headers of an HTTP 503 response for BindFarmMapping
+type BindFarmMappingResponse503Headers struct {
+	RetryAfter *int
+}
+
 type BindFarmMappingResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4516,6 +4715,12 @@ type BindFarmMappingResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *MappingConflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *BindFarmMappingResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *BindFarmMappingResponse503Headers
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -4531,6 +4736,11 @@ func (r BindFarmMappingResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r BindFarmMappingResponse) GetJSON409() *MappingConflict {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r BindFarmMappingResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4562,6 +4772,16 @@ func (r BindFarmMappingResponse) ContentType() string {
 	return ""
 }
 
+// UnarchiveFarmResponse429Headers the declared response headers of an HTTP 429 response for UnarchiveFarm
+type UnarchiveFarmResponse429Headers struct {
+	RetryAfter *int
+}
+
+// UnarchiveFarmResponse503Headers the declared response headers of an HTTP 503 response for UnarchiveFarm
+type UnarchiveFarmResponse503Headers struct {
+	RetryAfter *int
+}
+
 type UnarchiveFarmResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4575,6 +4795,12 @@ type UnarchiveFarmResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *UnarchiveFarmResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *UnarchiveFarmResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -4600,6 +4826,11 @@ func (r UnarchiveFarmResponse) GetJSON412() *RevisionConflict {
 // GetJSON428 returns the response for an HTTP 428 `application/json` response
 func (r UnarchiveFarmResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UnarchiveFarmResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4631,6 +4862,16 @@ func (r UnarchiveFarmResponse) ContentType() string {
 	return ""
 }
 
+// CorrectFieldBoundaryMappingsResponse429Headers the declared response headers of an HTTP 429 response for CorrectFieldBoundaryMappings
+type CorrectFieldBoundaryMappingsResponse429Headers struct {
+	RetryAfter *int
+}
+
+// CorrectFieldBoundaryMappingsResponse503Headers the declared response headers of an HTTP 503 response for CorrectFieldBoundaryMappings
+type CorrectFieldBoundaryMappingsResponse503Headers struct {
+	RetryAfter *int
+}
+
 type CorrectFieldBoundaryMappingsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4642,6 +4883,12 @@ type CorrectFieldBoundaryMappingsResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *MappingConflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CorrectFieldBoundaryMappingsResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CorrectFieldBoundaryMappingsResponse503Headers
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -4662,6 +4909,11 @@ func (r CorrectFieldBoundaryMappingsResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r CorrectFieldBoundaryMappingsResponse) GetJSON409() *MappingConflict {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CorrectFieldBoundaryMappingsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4693,6 +4945,16 @@ func (r CorrectFieldBoundaryMappingsResponse) ContentType() string {
 	return ""
 }
 
+// RequestFieldBoundaryResponse429Headers the declared response headers of an HTTP 429 response for RequestFieldBoundary
+type RequestFieldBoundaryResponse429Headers struct {
+	RetryAfter *int
+}
+
+// RequestFieldBoundaryResponse503Headers the declared response headers of an HTTP 503 response for RequestFieldBoundary
+type RequestFieldBoundaryResponse503Headers struct {
+	RetryAfter *int
+}
+
 type RequestFieldBoundaryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4700,6 +4962,12 @@ type RequestFieldBoundaryResponse struct {
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *RequestFieldBoundaryResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *RequestFieldBoundaryResponse503Headers
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -4710,6 +4978,11 @@ func (r RequestFieldBoundaryResponse) GetJSON403() *Forbidden {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r RequestFieldBoundaryResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RequestFieldBoundaryResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4741,6 +5014,16 @@ func (r RequestFieldBoundaryResponse) ContentType() string {
 	return ""
 }
 
+// PutFieldBoundaryResponse429Headers the declared response headers of an HTTP 429 response for PutFieldBoundary
+type PutFieldBoundaryResponse429Headers struct {
+	RetryAfter *int
+}
+
+// PutFieldBoundaryResponse503Headers the declared response headers of an HTTP 503 response for PutFieldBoundary
+type PutFieldBoundaryResponse503Headers struct {
+	RetryAfter *int
+}
+
 type PutFieldBoundaryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4758,6 +5041,12 @@ type PutFieldBoundaryResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *PutFieldBoundaryResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PutFieldBoundaryResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -4795,6 +5084,11 @@ func (r PutFieldBoundaryResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
 }
 
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PutFieldBoundaryResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
 // GetBody returns the raw response body bytes
 func (r PutFieldBoundaryResponse) GetBody() []byte {
 	return r.Body
@@ -4824,6 +5118,16 @@ func (r PutFieldBoundaryResponse) ContentType() string {
 	return ""
 }
 
+// ArchiveFieldBoundaryResponse429Headers the declared response headers of an HTTP 429 response for ArchiveFieldBoundary
+type ArchiveFieldBoundaryResponse429Headers struct {
+	RetryAfter *int
+}
+
+// ArchiveFieldBoundaryResponse503Headers the declared response headers of an HTTP 503 response for ArchiveFieldBoundary
+type ArchiveFieldBoundaryResponse503Headers struct {
+	RetryAfter *int
+}
+
 type ArchiveFieldBoundaryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4837,6 +5141,12 @@ type ArchiveFieldBoundaryResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ArchiveFieldBoundaryResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *ArchiveFieldBoundaryResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -4862,6 +5172,11 @@ func (r ArchiveFieldBoundaryResponse) GetJSON412() *RevisionConflict {
 // GetJSON428 returns the response for an HTTP 428 `application/json` response
 func (r ArchiveFieldBoundaryResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ArchiveFieldBoundaryResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4893,6 +5208,16 @@ func (r ArchiveFieldBoundaryResponse) ContentType() string {
 	return ""
 }
 
+// BindFieldBoundaryMappingResponse429Headers the declared response headers of an HTTP 429 response for BindFieldBoundaryMapping
+type BindFieldBoundaryMappingResponse429Headers struct {
+	RetryAfter *int
+}
+
+// BindFieldBoundaryMappingResponse503Headers the declared response headers of an HTTP 503 response for BindFieldBoundaryMapping
+type BindFieldBoundaryMappingResponse503Headers struct {
+	RetryAfter *int
+}
+
 type BindFieldBoundaryMappingResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4902,6 +5227,12 @@ type BindFieldBoundaryMappingResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *MappingConflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *BindFieldBoundaryMappingResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *BindFieldBoundaryMappingResponse503Headers
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -4917,6 +5248,11 @@ func (r BindFieldBoundaryMappingResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r BindFieldBoundaryMappingResponse) GetJSON409() *MappingConflict {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r BindFieldBoundaryMappingResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -4948,6 +5284,16 @@ func (r BindFieldBoundaryMappingResponse) ContentType() string {
 	return ""
 }
 
+// UnarchiveFieldBoundaryResponse429Headers the declared response headers of an HTTP 429 response for UnarchiveFieldBoundary
+type UnarchiveFieldBoundaryResponse429Headers struct {
+	RetryAfter *int
+}
+
+// UnarchiveFieldBoundaryResponse503Headers the declared response headers of an HTTP 503 response for UnarchiveFieldBoundary
+type UnarchiveFieldBoundaryResponse503Headers struct {
+	RetryAfter *int
+}
+
 type UnarchiveFieldBoundaryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4961,6 +5307,12 @@ type UnarchiveFieldBoundaryResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *UnarchiveFieldBoundaryResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *UnarchiveFieldBoundaryResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -4986,6 +5338,11 @@ func (r UnarchiveFieldBoundaryResponse) GetJSON412() *RevisionConflict {
 // GetJSON428 returns the response for an HTTP 428 `application/json` response
 func (r UnarchiveFieldBoundaryResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UnarchiveFieldBoundaryResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5017,6 +5374,16 @@ func (r UnarchiveFieldBoundaryResponse) ContentType() string {
 	return ""
 }
 
+// CorrectFieldMappingsResponse429Headers the declared response headers of an HTTP 429 response for CorrectFieldMappings
+type CorrectFieldMappingsResponse429Headers struct {
+	RetryAfter *int
+}
+
+// CorrectFieldMappingsResponse503Headers the declared response headers of an HTTP 503 response for CorrectFieldMappings
+type CorrectFieldMappingsResponse503Headers struct {
+	RetryAfter *int
+}
+
 type CorrectFieldMappingsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5028,6 +5395,12 @@ type CorrectFieldMappingsResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *MappingConflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CorrectFieldMappingsResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CorrectFieldMappingsResponse503Headers
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -5048,6 +5421,11 @@ func (r CorrectFieldMappingsResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r CorrectFieldMappingsResponse) GetJSON409() *MappingConflict {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CorrectFieldMappingsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5079,6 +5457,16 @@ func (r CorrectFieldMappingsResponse) ContentType() string {
 	return ""
 }
 
+// RequestFieldResponse429Headers the declared response headers of an HTTP 429 response for RequestField
+type RequestFieldResponse429Headers struct {
+	RetryAfter *int
+}
+
+// RequestFieldResponse503Headers the declared response headers of an HTTP 503 response for RequestField
+type RequestFieldResponse503Headers struct {
+	RetryAfter *int
+}
+
 type RequestFieldResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5086,6 +5474,12 @@ type RequestFieldResponse struct {
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *RequestFieldResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *RequestFieldResponse503Headers
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -5096,6 +5490,11 @@ func (r RequestFieldResponse) GetJSON403() *Forbidden {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r RequestFieldResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RequestFieldResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5127,6 +5526,16 @@ func (r RequestFieldResponse) ContentType() string {
 	return ""
 }
 
+// PutFieldResponse429Headers the declared response headers of an HTTP 429 response for PutField
+type PutFieldResponse429Headers struct {
+	RetryAfter *int
+}
+
+// PutFieldResponse503Headers the declared response headers of an HTTP 503 response for PutField
+type PutFieldResponse503Headers struct {
+	RetryAfter *int
+}
+
 type PutFieldResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5144,6 +5553,12 @@ type PutFieldResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *PutFieldResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PutFieldResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -5181,6 +5596,11 @@ func (r PutFieldResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
 }
 
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PutFieldResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
 // GetBody returns the raw response body bytes
 func (r PutFieldResponse) GetBody() []byte {
 	return r.Body
@@ -5210,6 +5630,16 @@ func (r PutFieldResponse) ContentType() string {
 	return ""
 }
 
+// ArchiveFieldResponse429Headers the declared response headers of an HTTP 429 response for ArchiveField
+type ArchiveFieldResponse429Headers struct {
+	RetryAfter *int
+}
+
+// ArchiveFieldResponse503Headers the declared response headers of an HTTP 503 response for ArchiveField
+type ArchiveFieldResponse503Headers struct {
+	RetryAfter *int
+}
+
 type ArchiveFieldResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5223,6 +5653,12 @@ type ArchiveFieldResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ArchiveFieldResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *ArchiveFieldResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -5248,6 +5684,11 @@ func (r ArchiveFieldResponse) GetJSON412() *RevisionConflict {
 // GetJSON428 returns the response for an HTTP 428 `application/json` response
 func (r ArchiveFieldResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ArchiveFieldResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5279,6 +5720,16 @@ func (r ArchiveFieldResponse) ContentType() string {
 	return ""
 }
 
+// BindFieldMappingResponse429Headers the declared response headers of an HTTP 429 response for BindFieldMapping
+type BindFieldMappingResponse429Headers struct {
+	RetryAfter *int
+}
+
+// BindFieldMappingResponse503Headers the declared response headers of an HTTP 503 response for BindFieldMapping
+type BindFieldMappingResponse503Headers struct {
+	RetryAfter *int
+}
+
 type BindFieldMappingResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5288,6 +5739,12 @@ type BindFieldMappingResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *MappingConflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *BindFieldMappingResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *BindFieldMappingResponse503Headers
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -5303,6 +5760,11 @@ func (r BindFieldMappingResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r BindFieldMappingResponse) GetJSON409() *MappingConflict {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r BindFieldMappingResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5334,6 +5796,16 @@ func (r BindFieldMappingResponse) ContentType() string {
 	return ""
 }
 
+// UnarchiveFieldResponse429Headers the declared response headers of an HTTP 429 response for UnarchiveField
+type UnarchiveFieldResponse429Headers struct {
+	RetryAfter *int
+}
+
+// UnarchiveFieldResponse503Headers the declared response headers of an HTTP 503 response for UnarchiveField
+type UnarchiveFieldResponse503Headers struct {
+	RetryAfter *int
+}
+
 type UnarchiveFieldResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5347,6 +5819,12 @@ type UnarchiveFieldResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *UnarchiveFieldResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *UnarchiveFieldResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -5372,6 +5850,11 @@ func (r UnarchiveFieldResponse) GetJSON412() *RevisionConflict {
 // GetJSON428 returns the response for an HTTP 428 `application/json` response
 func (r UnarchiveFieldResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UnarchiveFieldResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5403,6 +5886,16 @@ func (r UnarchiveFieldResponse) ContentType() string {
 	return ""
 }
 
+// CorrectPartyMappingsResponse429Headers the declared response headers of an HTTP 429 response for CorrectPartyMappings
+type CorrectPartyMappingsResponse429Headers struct {
+	RetryAfter *int
+}
+
+// CorrectPartyMappingsResponse503Headers the declared response headers of an HTTP 503 response for CorrectPartyMappings
+type CorrectPartyMappingsResponse503Headers struct {
+	RetryAfter *int
+}
+
 type CorrectPartyMappingsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5414,6 +5907,12 @@ type CorrectPartyMappingsResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *MappingConflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CorrectPartyMappingsResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *CorrectPartyMappingsResponse503Headers
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -5434,6 +5933,11 @@ func (r CorrectPartyMappingsResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r CorrectPartyMappingsResponse) GetJSON409() *MappingConflict {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CorrectPartyMappingsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5465,6 +5969,16 @@ func (r CorrectPartyMappingsResponse) ContentType() string {
 	return ""
 }
 
+// RequestPartyResponse429Headers the declared response headers of an HTTP 429 response for RequestParty
+type RequestPartyResponse429Headers struct {
+	RetryAfter *int
+}
+
+// RequestPartyResponse503Headers the declared response headers of an HTTP 503 response for RequestParty
+type RequestPartyResponse503Headers struct {
+	RetryAfter *int
+}
+
 type RequestPartyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5472,6 +5986,12 @@ type RequestPartyResponse struct {
 	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *RequestPartyResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *RequestPartyResponse503Headers
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -5482,6 +6002,11 @@ func (r RequestPartyResponse) GetJSON403() *Forbidden {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r RequestPartyResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RequestPartyResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5513,6 +6038,16 @@ func (r RequestPartyResponse) ContentType() string {
 	return ""
 }
 
+// PutPartyResponse429Headers the declared response headers of an HTTP 429 response for PutParty
+type PutPartyResponse429Headers struct {
+	RetryAfter *int
+}
+
+// PutPartyResponse503Headers the declared response headers of an HTTP 503 response for PutParty
+type PutPartyResponse503Headers struct {
+	RetryAfter *int
+}
+
 type PutPartyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5530,6 +6065,12 @@ type PutPartyResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *PutPartyResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PutPartyResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -5567,6 +6108,11 @@ func (r PutPartyResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
 }
 
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PutPartyResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
 // GetBody returns the raw response body bytes
 func (r PutPartyResponse) GetBody() []byte {
 	return r.Body
@@ -5596,6 +6142,16 @@ func (r PutPartyResponse) ContentType() string {
 	return ""
 }
 
+// ArchivePartyResponse429Headers the declared response headers of an HTTP 429 response for ArchiveParty
+type ArchivePartyResponse429Headers struct {
+	RetryAfter *int
+}
+
+// ArchivePartyResponse503Headers the declared response headers of an HTTP 503 response for ArchiveParty
+type ArchivePartyResponse503Headers struct {
+	RetryAfter *int
+}
+
 type ArchivePartyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5609,6 +6165,12 @@ type ArchivePartyResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ArchivePartyResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *ArchivePartyResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -5634,6 +6196,11 @@ func (r ArchivePartyResponse) GetJSON412() *RevisionConflict {
 // GetJSON428 returns the response for an HTTP 428 `application/json` response
 func (r ArchivePartyResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ArchivePartyResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5665,6 +6232,16 @@ func (r ArchivePartyResponse) ContentType() string {
 	return ""
 }
 
+// BindPartyMappingResponse429Headers the declared response headers of an HTTP 429 response for BindPartyMapping
+type BindPartyMappingResponse429Headers struct {
+	RetryAfter *int
+}
+
+// BindPartyMappingResponse503Headers the declared response headers of an HTTP 503 response for BindPartyMapping
+type BindPartyMappingResponse503Headers struct {
+	RetryAfter *int
+}
+
 type BindPartyMappingResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5674,6 +6251,12 @@ type BindPartyMappingResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *MappingConflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *BindPartyMappingResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *BindPartyMappingResponse503Headers
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -5689,6 +6272,11 @@ func (r BindPartyMappingResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r BindPartyMappingResponse) GetJSON409() *MappingConflict {
 	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r BindPartyMappingResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5720,6 +6308,16 @@ func (r BindPartyMappingResponse) ContentType() string {
 	return ""
 }
 
+// UnarchivePartyResponse429Headers the declared response headers of an HTTP 429 response for UnarchiveParty
+type UnarchivePartyResponse429Headers struct {
+	RetryAfter *int
+}
+
+// UnarchivePartyResponse503Headers the declared response headers of an HTTP 503 response for UnarchiveParty
+type UnarchivePartyResponse503Headers struct {
+	RetryAfter *int
+}
+
 type UnarchivePartyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -5733,6 +6331,12 @@ type UnarchivePartyResponse struct {
 	JSON412 *RevisionConflict
 	// JSON428 the response for an HTTP 428 `application/json` response
 	JSON428 *BaseRevisionRequired
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *UnarchivePartyResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *UnarchivePartyResponse503Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -5758,6 +6362,11 @@ func (r UnarchivePartyResponse) GetJSON412() *RevisionConflict {
 // GetJSON428 returns the response for an HTTP 428 `application/json` response
 func (r UnarchivePartyResponse) GetJSON428() *BaseRevisionRequired {
 	return r.JSON428
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UnarchivePartyResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -5863,7 +6472,7 @@ func (c *ClientWithResponses) GetInitialLoadStatusWithResponse(ctx context.Conte
 //
 // Sets the endpoint's initial-load `state`. The states advance in order and agrirouter rejects any other transition with `409`. The two transitions available here are the endpoint's own: the confirmation and the completion.
 //
-// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything, after which steady-state (day-2) synchronization applies.
+// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything and agrirouter has stored it, after which steady-state (day-2) synchronization applies. Do not set it while an object is still to be sent again after a `429` or `503`: agrirouter cannot tell that the object is missing.
 //
 // Setting `LOADING_TO_AGRIROUTER` while the endpoint is still `LOADING_FROM_AGRIROUTER` is rejected with `409`: the endpoint cannot have reconciled a set it has not finished receiving. An endpoint enters `LOADING_FROM_AGRIROUTER` when it is opted in, when an entity type is added, or when a user asks agrirouter to load it again, and leaves it when agrirouter has sent the set — none of which happens through this operation.
 //
@@ -5886,7 +6495,7 @@ func (c *ClientWithResponses) SetInitialLoadStateWithBodyWithResponse(ctx contex
 //
 // Sets the endpoint's initial-load `state`. The states advance in order and agrirouter rejects any other transition with `409`. The two transitions available here are the endpoint's own: the confirmation and the completion.
 //
-// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything, after which steady-state (day-2) synchronization applies.
+// Set `LOADING_TO_AGRIROUTER` to confirm the endpoint has *reconciled* the canonical set, not merely received it. Receipt is already recorded: agrirouter moved the endpoint to `RECONCILING` when it finished sending, so this operation asserts only that the conflicts reconciling surfaced have been resolved in the endpoint's own software. That is human-paced and unbounded, so an endpoint may sit in `RECONCILING` for a long time without anything being wrong. Carry the bindings reconciliation produced in `id_mappings`, so the objects the endpoint matched resolve to the canonical objects they were matched to. From that point the endpoint sends the objects it knows about via the ordinary PUT operations. Set `COMPLETED` once the endpoint has sent everything and agrirouter has stored it, after which steady-state (day-2) synchronization applies. Do not set it while an object is still to be sent again after a `429` or `503`: agrirouter cannot tell that the object is missing.
 //
 // Setting `LOADING_TO_AGRIROUTER` while the endpoint is still `LOADING_FROM_AGRIROUTER` is rejected with `409`: the endpoint cannot have reconciled a set it has not finished receiving. An endpoint enters `LOADING_FROM_AGRIROUTER` when it is opted in, when an entity type is added, or when a user asks agrirouter to load it again, and leaves it when agrirouter has sent the set — none of which happens through this operation.
 //
@@ -6648,6 +7257,39 @@ func ParseStreamInitialLoadEventsResponse(rsp *http.Response) (*StreamInitialLoa
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers StreamInitialLoadEventsResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers StreamInitialLoadEventsResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -6688,6 +7330,39 @@ func ParseGetInitialLoadStatusResponse(rsp *http.Response) (*GetInitialLoadStatu
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers GetInitialLoadStatusResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetInitialLoadStatusResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -6742,6 +7417,39 @@ func ParseSetInitialLoadStateResponse(rsp *http.Response) (*SetInitialLoadStateR
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers SetInitialLoadStateResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers SetInitialLoadStateResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -6789,6 +7497,39 @@ func ParseReportUserAttentionResponse(rsp *http.Response) (*ReportUserAttentionR
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers ReportUserAttentionResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers ReportUserAttentionResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -6805,6 +7546,42 @@ func ParseStreamMasterdataEventsResponse(rsp *http.Response) (*StreamMasterdataE
 	response := &StreamMasterdataEventsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers StreamMasterdataEventsResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers StreamMasterdataEventsResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -6855,6 +7632,39 @@ func ParseCorrectFarmMappingsResponse(rsp *http.Response) (*CorrectFarmMappingsR
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers CorrectFarmMappingsResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers CorrectFarmMappingsResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -6891,6 +7701,39 @@ func ParseRequestFarmResponse(rsp *http.Response) (*RequestFarmResponse, error) 
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers RequestFarmResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers RequestFarmResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -6959,6 +7802,39 @@ func ParsePutFarmResponse(rsp *http.Response) (*PutFarmResponse, error) {
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers PutFarmResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers PutFarmResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7013,6 +7889,39 @@ func ParseArchiveFarmResponse(rsp *http.Response) (*ArchiveFarmResponse, error) 
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers ArchiveFarmResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers ArchiveFarmResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7056,6 +7965,39 @@ func ParseBindFarmMappingResponse(rsp *http.Response) (*BindFarmMappingResponse,
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers BindFarmMappingResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers BindFarmMappingResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7110,6 +8052,39 @@ func ParseUnarchiveFarmResponse(rsp *http.Response) (*UnarchiveFarmResponse, err
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers UnarchiveFarmResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers UnarchiveFarmResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7160,6 +8135,39 @@ func ParseCorrectFieldBoundaryMappingsResponse(rsp *http.Response) (*CorrectFiel
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers CorrectFieldBoundaryMappingsResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers CorrectFieldBoundaryMappingsResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7196,6 +8204,39 @@ func ParseRequestFieldBoundaryResponse(rsp *http.Response) (*RequestFieldBoundar
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers RequestFieldBoundaryResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers RequestFieldBoundaryResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7264,6 +8305,39 @@ func ParsePutFieldBoundaryResponse(rsp *http.Response) (*PutFieldBoundaryRespons
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers PutFieldBoundaryResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers PutFieldBoundaryResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7318,6 +8392,39 @@ func ParseArchiveFieldBoundaryResponse(rsp *http.Response) (*ArchiveFieldBoundar
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers ArchiveFieldBoundaryResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers ArchiveFieldBoundaryResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7361,6 +8468,39 @@ func ParseBindFieldBoundaryMappingResponse(rsp *http.Response) (*BindFieldBounda
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers BindFieldBoundaryMappingResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers BindFieldBoundaryMappingResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7415,6 +8555,39 @@ func ParseUnarchiveFieldBoundaryResponse(rsp *http.Response) (*UnarchiveFieldBou
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers UnarchiveFieldBoundaryResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers UnarchiveFieldBoundaryResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7465,6 +8638,39 @@ func ParseCorrectFieldMappingsResponse(rsp *http.Response) (*CorrectFieldMapping
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers CorrectFieldMappingsResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers CorrectFieldMappingsResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7501,6 +8707,39 @@ func ParseRequestFieldResponse(rsp *http.Response) (*RequestFieldResponse, error
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers RequestFieldResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers RequestFieldResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7569,6 +8808,39 @@ func ParsePutFieldResponse(rsp *http.Response) (*PutFieldResponse, error) {
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers PutFieldResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers PutFieldResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7623,6 +8895,39 @@ func ParseArchiveFieldResponse(rsp *http.Response) (*ArchiveFieldResponse, error
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers ArchiveFieldResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers ArchiveFieldResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7666,6 +8971,39 @@ func ParseBindFieldMappingResponse(rsp *http.Response) (*BindFieldMappingRespons
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers BindFieldMappingResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers BindFieldMappingResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7720,6 +9058,39 @@ func ParseUnarchiveFieldResponse(rsp *http.Response) (*UnarchiveFieldResponse, e
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers UnarchiveFieldResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers UnarchiveFieldResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7770,6 +9141,39 @@ func ParseCorrectPartyMappingsResponse(rsp *http.Response) (*CorrectPartyMapping
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers CorrectPartyMappingsResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers CorrectPartyMappingsResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7806,6 +9210,39 @@ func ParseRequestPartyResponse(rsp *http.Response) (*RequestPartyResponse, error
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers RequestPartyResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers RequestPartyResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7874,6 +9311,39 @@ func ParsePutPartyResponse(rsp *http.Response) (*PutPartyResponse, error) {
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers PutPartyResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers PutPartyResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7928,6 +9398,39 @@ func ParseArchivePartyResponse(rsp *http.Response) (*ArchivePartyResponse, error
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers ArchivePartyResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers ArchivePartyResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -7971,6 +9474,39 @@ func ParseBindPartyMappingResponse(rsp *http.Response) (*BindPartyMappingRespons
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers BindPartyMappingResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers BindPartyMappingResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -8025,6 +9561,39 @@ func ParseUnarchivePartyResponse(rsp *http.Response) (*UnarchivePartyResponse, e
 		}
 		response.JSON428 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers UnarchivePartyResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers UnarchivePartyResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil

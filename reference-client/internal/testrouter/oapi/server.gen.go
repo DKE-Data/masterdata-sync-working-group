@@ -1016,6 +1016,9 @@ type PutConflict = PutConflictError
 // RevisionConflict The `412` or `428` of a write: an `Error` carrying the revision the object is currently at, so that the client has the answer a rejected write would otherwise have to fetch separately.
 type RevisionConflict = RevisionConflictError
 
+// TooManyRequests defines model for TooManyRequests.
+type TooManyRequests = Error
+
 // ValidationError defines model for ValidationError.
 type ValidationError = Error
 
@@ -3687,6 +3690,22 @@ type RequestAcceptedResponse struct {
 
 type RevisionConflictJSONResponse RevisionConflictError
 
+type ServiceUnavailableResponseHeaders struct {
+	RetryAfter *int
+}
+type ServiceUnavailableResponse struct {
+	Headers ServiceUnavailableResponseHeaders
+}
+
+type TooManyRequestsResponseHeaders struct {
+	RetryAfter *int
+}
+type TooManyRequestsJSONResponse struct {
+	Body Error
+
+	Headers TooManyRequestsResponseHeaders
+}
+
 type ValidationErrorJSONResponse Error
 
 type PutEndpointRequestObject struct {
@@ -3895,6 +3914,33 @@ func (response StreamInitialLoadEvents404JSONResponse) VisitStreamInitialLoadEve
 	return err
 }
 
+type StreamInitialLoadEvents429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response StreamInitialLoadEvents429JSONResponse) VisitStreamInitialLoadEventsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StreamInitialLoadEvents503Response = ServiceUnavailableResponse
+
+func (response StreamInitialLoadEvents503Response) VisitStreamInitialLoadEventsResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type GetInitialLoadStatusRequestObject struct {
 	ExternalId ExternalId `json:"external_id"`
 	Params     GetInitialLoadStatusParams
@@ -3944,6 +3990,33 @@ func (response GetInitialLoadStatus404JSONResponse) VisitGetInitialLoadStatusRes
 	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type GetInitialLoadStatus429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response GetInitialLoadStatus429JSONResponse) VisitGetInitialLoadStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetInitialLoadStatus503Response = ServiceUnavailableResponse
+
+func (response GetInitialLoadStatus503Response) VisitGetInitialLoadStatusResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type SetInitialLoadStateRequestObject struct {
@@ -4028,6 +4101,33 @@ func (response SetInitialLoadState409JSONResponse) VisitSetInitialLoadStateRespo
 	return err
 }
 
+type SetInitialLoadState429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response SetInitialLoadState429JSONResponse) VisitSetInitialLoadStateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetInitialLoadState503Response = ServiceUnavailableResponse
+
+func (response SetInitialLoadState503Response) VisitSetInitialLoadStateResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type ReportUserAttentionRequestObject struct {
 	ExternalId ExternalId `json:"external_id"`
 	Params     ReportUserAttentionParams
@@ -4093,6 +4193,33 @@ func (response ReportUserAttention409JSONResponse) VisitReportUserAttentionRespo
 	return err
 }
 
+type ReportUserAttention429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response ReportUserAttention429JSONResponse) VisitReportUserAttentionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReportUserAttention503Response = ServiceUnavailableResponse
+
+func (response ReportUserAttention503Response) VisitReportUserAttentionResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type StreamMasterdataEventsRequestObject struct {
 	Params StreamMasterdataEventsParams
 }
@@ -4142,6 +4269,33 @@ func (response StreamMasterdataEvents200TexteventStreamResponse) VisitStreamMast
 			return err
 		}
 	}
+}
+
+type StreamMasterdataEvents429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response StreamMasterdataEvents429JSONResponse) VisitStreamMasterdataEventsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StreamMasterdataEvents503Response = ServiceUnavailableResponse
+
+func (response StreamMasterdataEvents503Response) VisitStreamMasterdataEventsResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type CorrectFarmMappingsRequestObject struct {
@@ -4217,6 +4371,33 @@ func (response CorrectFarmMappings409JSONResponse) VisitCorrectFarmMappingsRespo
 	return err
 }
 
+type CorrectFarmMappings429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response CorrectFarmMappings429JSONResponse) VisitCorrectFarmMappingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectFarmMappings503Response = ServiceUnavailableResponse
+
+func (response CorrectFarmMappings503Response) VisitCorrectFarmMappingsResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type RequestFarmRequestObject struct {
 	Params RequestFarmParams
 	Body   *RequestFarmJSONRequestBody
@@ -4259,6 +4440,33 @@ func (response RequestFarm404JSONResponse) VisitRequestFarmResponse(w http.Respo
 	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type RequestFarm429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response RequestFarm429JSONResponse) VisitRequestFarmResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RequestFarm503Response = ServiceUnavailableResponse
+
+func (response RequestFarm503Response) VisitRequestFarmResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type PutFarmRequestObject struct {
@@ -4371,6 +4579,33 @@ func (response PutFarm428JSONResponse) VisitPutFarmResponse(w http.ResponseWrite
 	return err
 }
 
+type PutFarm429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response PutFarm429JSONResponse) VisitPutFarmResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutFarm503Response = ServiceUnavailableResponse
+
+func (response PutFarm503Response) VisitPutFarmResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type ArchiveFarmRequestObject struct {
 	LocalId LocalId `json:"local_id"`
 	Params  ArchiveFarmParams
@@ -4452,6 +4687,33 @@ func (response ArchiveFarm428JSONResponse) VisitArchiveFarmResponse(w http.Respo
 	return err
 }
 
+type ArchiveFarm429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response ArchiveFarm429JSONResponse) VisitArchiveFarmResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ArchiveFarm503Response = ServiceUnavailableResponse
+
+func (response ArchiveFarm503Response) VisitArchiveFarmResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type BindFarmMappingRequestObject struct {
 	LocalId      LocalId               `json:"local_id"`
 	AgrirouterId IdMappingAgrirouterId `json:"agrirouter_id"`
@@ -4510,6 +4772,33 @@ func (response BindFarmMapping409JSONResponse) VisitBindFarmMappingResponse(w ht
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type BindFarmMapping429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response BindFarmMapping429JSONResponse) VisitBindFarmMappingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BindFarmMapping503Response = ServiceUnavailableResponse
+
+func (response BindFarmMapping503Response) VisitBindFarmMappingResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type UnarchiveFarmRequestObject struct {
@@ -4593,6 +4882,33 @@ func (response UnarchiveFarm428JSONResponse) VisitUnarchiveFarmResponse(w http.R
 	return err
 }
 
+type UnarchiveFarm429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response UnarchiveFarm429JSONResponse) VisitUnarchiveFarmResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnarchiveFarm503Response = ServiceUnavailableResponse
+
+func (response UnarchiveFarm503Response) VisitUnarchiveFarmResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type CorrectFieldBoundaryMappingsRequestObject struct {
 	Params CorrectFieldBoundaryMappingsParams
 	Body   *CorrectFieldBoundaryMappingsJSONRequestBody
@@ -4666,6 +4982,33 @@ func (response CorrectFieldBoundaryMappings409JSONResponse) VisitCorrectFieldBou
 	return err
 }
 
+type CorrectFieldBoundaryMappings429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response CorrectFieldBoundaryMappings429JSONResponse) VisitCorrectFieldBoundaryMappingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectFieldBoundaryMappings503Response = ServiceUnavailableResponse
+
+func (response CorrectFieldBoundaryMappings503Response) VisitCorrectFieldBoundaryMappingsResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type RequestFieldBoundaryRequestObject struct {
 	Params RequestFieldBoundaryParams
 	Body   *RequestFieldBoundaryJSONRequestBody
@@ -4708,6 +5051,33 @@ func (response RequestFieldBoundary404JSONResponse) VisitRequestFieldBoundaryRes
 	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type RequestFieldBoundary429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response RequestFieldBoundary429JSONResponse) VisitRequestFieldBoundaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RequestFieldBoundary503Response = ServiceUnavailableResponse
+
+func (response RequestFieldBoundary503Response) VisitRequestFieldBoundaryResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type PutFieldBoundaryRequestObject struct {
@@ -4820,6 +5190,33 @@ func (response PutFieldBoundary428JSONResponse) VisitPutFieldBoundaryResponse(w 
 	return err
 }
 
+type PutFieldBoundary429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response PutFieldBoundary429JSONResponse) VisitPutFieldBoundaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutFieldBoundary503Response = ServiceUnavailableResponse
+
+func (response PutFieldBoundary503Response) VisitPutFieldBoundaryResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type ArchiveFieldBoundaryRequestObject struct {
 	LocalId LocalId `json:"local_id"`
 	Params  ArchiveFieldBoundaryParams
@@ -4901,6 +5298,33 @@ func (response ArchiveFieldBoundary428JSONResponse) VisitArchiveFieldBoundaryRes
 	return err
 }
 
+type ArchiveFieldBoundary429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response ArchiveFieldBoundary429JSONResponse) VisitArchiveFieldBoundaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ArchiveFieldBoundary503Response = ServiceUnavailableResponse
+
+func (response ArchiveFieldBoundary503Response) VisitArchiveFieldBoundaryResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type BindFieldBoundaryMappingRequestObject struct {
 	LocalId      LocalId               `json:"local_id"`
 	AgrirouterId IdMappingAgrirouterId `json:"agrirouter_id"`
@@ -4959,6 +5383,33 @@ func (response BindFieldBoundaryMapping409JSONResponse) VisitBindFieldBoundaryMa
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type BindFieldBoundaryMapping429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response BindFieldBoundaryMapping429JSONResponse) VisitBindFieldBoundaryMappingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BindFieldBoundaryMapping503Response = ServiceUnavailableResponse
+
+func (response BindFieldBoundaryMapping503Response) VisitBindFieldBoundaryMappingResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type UnarchiveFieldBoundaryRequestObject struct {
@@ -5042,6 +5493,33 @@ func (response UnarchiveFieldBoundary428JSONResponse) VisitUnarchiveFieldBoundar
 	return err
 }
 
+type UnarchiveFieldBoundary429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response UnarchiveFieldBoundary429JSONResponse) VisitUnarchiveFieldBoundaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnarchiveFieldBoundary503Response = ServiceUnavailableResponse
+
+func (response UnarchiveFieldBoundary503Response) VisitUnarchiveFieldBoundaryResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type CorrectFieldMappingsRequestObject struct {
 	Params CorrectFieldMappingsParams
 	Body   *CorrectFieldMappingsJSONRequestBody
@@ -5115,6 +5593,33 @@ func (response CorrectFieldMappings409JSONResponse) VisitCorrectFieldMappingsRes
 	return err
 }
 
+type CorrectFieldMappings429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response CorrectFieldMappings429JSONResponse) VisitCorrectFieldMappingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectFieldMappings503Response = ServiceUnavailableResponse
+
+func (response CorrectFieldMappings503Response) VisitCorrectFieldMappingsResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type RequestFieldRequestObject struct {
 	Params RequestFieldParams
 	Body   *RequestFieldJSONRequestBody
@@ -5157,6 +5662,33 @@ func (response RequestField404JSONResponse) VisitRequestFieldResponse(w http.Res
 	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type RequestField429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response RequestField429JSONResponse) VisitRequestFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RequestField503Response = ServiceUnavailableResponse
+
+func (response RequestField503Response) VisitRequestFieldResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type PutFieldRequestObject struct {
@@ -5269,6 +5801,33 @@ func (response PutField428JSONResponse) VisitPutFieldResponse(w http.ResponseWri
 	return err
 }
 
+type PutField429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response PutField429JSONResponse) VisitPutFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutField503Response = ServiceUnavailableResponse
+
+func (response PutField503Response) VisitPutFieldResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type ArchiveFieldRequestObject struct {
 	LocalId LocalId `json:"local_id"`
 	Params  ArchiveFieldParams
@@ -5350,6 +5909,33 @@ func (response ArchiveField428JSONResponse) VisitArchiveFieldResponse(w http.Res
 	return err
 }
 
+type ArchiveField429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response ArchiveField429JSONResponse) VisitArchiveFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ArchiveField503Response = ServiceUnavailableResponse
+
+func (response ArchiveField503Response) VisitArchiveFieldResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type BindFieldMappingRequestObject struct {
 	LocalId      LocalId               `json:"local_id"`
 	AgrirouterId IdMappingAgrirouterId `json:"agrirouter_id"`
@@ -5408,6 +5994,33 @@ func (response BindFieldMapping409JSONResponse) VisitBindFieldMappingResponse(w 
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type BindFieldMapping429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response BindFieldMapping429JSONResponse) VisitBindFieldMappingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BindFieldMapping503Response = ServiceUnavailableResponse
+
+func (response BindFieldMapping503Response) VisitBindFieldMappingResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type UnarchiveFieldRequestObject struct {
@@ -5491,6 +6104,33 @@ func (response UnarchiveField428JSONResponse) VisitUnarchiveFieldResponse(w http
 	return err
 }
 
+type UnarchiveField429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response UnarchiveField429JSONResponse) VisitUnarchiveFieldResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnarchiveField503Response = ServiceUnavailableResponse
+
+func (response UnarchiveField503Response) VisitUnarchiveFieldResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type CorrectPartyMappingsRequestObject struct {
 	Params CorrectPartyMappingsParams
 	Body   *CorrectPartyMappingsJSONRequestBody
@@ -5564,6 +6204,33 @@ func (response CorrectPartyMappings409JSONResponse) VisitCorrectPartyMappingsRes
 	return err
 }
 
+type CorrectPartyMappings429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response CorrectPartyMappings429JSONResponse) VisitCorrectPartyMappingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectPartyMappings503Response = ServiceUnavailableResponse
+
+func (response CorrectPartyMappings503Response) VisitCorrectPartyMappingsResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type RequestPartyRequestObject struct {
 	Params RequestPartyParams
 	Body   *RequestPartyJSONRequestBody
@@ -5606,6 +6273,33 @@ func (response RequestParty404JSONResponse) VisitRequestPartyResponse(w http.Res
 	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type RequestParty429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response RequestParty429JSONResponse) VisitRequestPartyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RequestParty503Response = ServiceUnavailableResponse
+
+func (response RequestParty503Response) VisitRequestPartyResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type PutPartyRequestObject struct {
@@ -5718,6 +6412,33 @@ func (response PutParty428JSONResponse) VisitPutPartyResponse(w http.ResponseWri
 	return err
 }
 
+type PutParty429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response PutParty429JSONResponse) VisitPutPartyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutParty503Response = ServiceUnavailableResponse
+
+func (response PutParty503Response) VisitPutPartyResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type ArchivePartyRequestObject struct {
 	LocalId LocalId `json:"local_id"`
 	Params  ArchivePartyParams
@@ -5799,6 +6520,33 @@ func (response ArchiveParty428JSONResponse) VisitArchivePartyResponse(w http.Res
 	return err
 }
 
+type ArchiveParty429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response ArchiveParty429JSONResponse) VisitArchivePartyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ArchiveParty503Response = ServiceUnavailableResponse
+
+func (response ArchiveParty503Response) VisitArchivePartyResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
+}
+
 type BindPartyMappingRequestObject struct {
 	LocalId      LocalId               `json:"local_id"`
 	AgrirouterId IdMappingAgrirouterId `json:"agrirouter_id"`
@@ -5857,6 +6605,33 @@ func (response BindPartyMapping409JSONResponse) VisitBindPartyMappingResponse(w 
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type BindPartyMapping429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response BindPartyMapping429JSONResponse) VisitBindPartyMappingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BindPartyMapping503Response = ServiceUnavailableResponse
+
+func (response BindPartyMapping503Response) VisitBindPartyMappingResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 type UnarchivePartyRequestObject struct {
@@ -5938,6 +6713,33 @@ func (response UnarchiveParty428JSONResponse) VisitUnarchivePartyResponse(w http
 	w.WriteHeader(428)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type UnarchiveParty429JSONResponse struct{ TooManyRequestsJSONResponse }
+
+func (response UnarchiveParty429JSONResponse) VisitUnarchivePartyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnarchiveParty503Response = ServiceUnavailableResponse
+
+func (response UnarchiveParty503Response) VisitUnarchivePartyResponse(w http.ResponseWriter) error {
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	return nil
 }
 
 // StrictServerInterface represents all server handlers.
